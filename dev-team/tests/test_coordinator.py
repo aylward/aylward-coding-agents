@@ -129,6 +129,44 @@ class CoordinatorTests(unittest.TestCase):
         result = self.ledger.complete(task_id, "Explicit fixture acceptance")
         self.assertEqual(result["status"], "completed")
 
+    def test_supersede_needs_a_completed_task_and_no_running_claim(self) -> None:
+        old = self.new("old")
+        newer = self.new("newer")
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(old["id"], "Newer is not completed", by=newer["id"])
+        claim = self.ledger.claim(newer["id"], "worker")
+        self.ledger.check(newer["id"], claim["token"], [sys.executable, "-c", "0"])
+        self.ledger.release(newer["id"], claim["token"], "review", "Ready")
+        self.ledger.review(newer["id"], "reviewer", "Independent evidence")
+        self.ledger.complete(newer["id"], "Explicit fixture acceptance")
+        self.ledger.claim(old["id"], "worker")
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(old["id"], "Old is still running", by=newer["id"])
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(newer["id"], "Not itself", by=newer["id"])
+        other = self.new("other")
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(other["id"], " ", by=newer["id"])
+        result = self.ledger.supersede(other["id"], "Fixture decision", by=newer["id"])
+        self.assertEqual(result["status"], "superseded")
+        self.assertEqual(result["superseded_by"], newer["id"])
+        self.assertEqual(result["acceptance"], "Fixture decision")
+
+    def test_supersede_by_a_merged_reference(self) -> None:
+        task = self.new()
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(task["id"], "Needs a source")
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(task["id"], "One source", by="x", shipped_in="PR #1")
+        with self.assertRaises(ValueError):
+            self.ledger.supersede(task["id"], "Blank reference", shipped_in=" ")
+        result = self.ledger.supersede(
+            task["id"], "Fixture decision", shipped_in="PR #1 (abc1234)"
+        )
+        self.assertEqual(result["status"], "superseded")
+        self.assertEqual(result["shipped_in"], "PR #1 (abc1234)")
+        self.assertIsNone(result["superseded_by"])
+
     def test_failure_timeout_and_source_changing_check_remain_ineligible(self) -> None:
         task = self.new()
         claim = self.ledger.claim(task["id"], "worker")
