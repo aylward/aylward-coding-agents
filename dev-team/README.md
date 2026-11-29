@@ -168,8 +168,18 @@ or remove a user's existing worktree as incidental cleanup.
   --evidence 'Independent source/log assessment and reference'
 # Stephen marking Done is an actual user completion decision (see policy above):
 & $teamPython $coordinator complete TASK_ID --acceptance 'Actual user decision reference'
+# Stephen deciding a task's work shipped elsewhere:
+& $teamPython $coordinator supersede TASK_ID --by COMPLETED_TASK_ID `
+  --acceptance 'Actual user decision reference'
+& $teamPython $coordinator supersede TASK_ID --shipped-in 'PR #N (merge SHA)' `
+  --acceptance 'Actual user decision reference'
 & $teamPython $coordinator history TASK_ID
 ```
+
+`supersede` closes a queued, blocked or review task as `superseded`, recording
+Stephen's decision and either the completed task that carries its work
+(`--by`) or the merged PR or commit it shipped in (`--shipped-in`). It needs no
+review or check of its own.
 
 Check commands run as explicit argv with no shell in the assigned workspace,
 recording a unique log and before/after source fingerprint. A failure returns a

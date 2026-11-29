@@ -225,7 +225,7 @@ class Ledger:
                 if (
                     other["id"] != task_id
                     and other["workspace"] == str(workspace)
-                    and other["status"] not in ("completed", "canceled")
+                    and other["status"] not in ("completed", "canceled", "superseded")
                 ):
                     raise ValueError("Worktree is already assigned to another task")
             task["workspace"] = str(workspace)
@@ -338,6 +338,45 @@ class Ledger:
             task.update(status="completed", acceptance=acceptance)
         return task
 
+    def supersede(
+        self,
+        task_id: str,
+        acceptance: str,
+        by: Optional[str] = None,
+        shipped_in: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Close a task whose work shipped elsewhere.
+
+        *by* names a completed ledger task that carries the work, its review
+        and its checks; *shipped_in* instead names the merged PR or commit
+        (or, for work with nothing to ship, where its result is recorded).
+        No review or check of the closed task is required. The task must not
+        be running, so no claimed work is cut off.
+        """
+        if not acceptance.strip():
+            raise ValueError("Record the actual user decision reference")
+        if (by is None) == (shipped_in is None):
+            raise ValueError("Give exactly one of a superseding task or a reference")
+        if by is not None:
+            if by == task_id:
+                raise ValueError("A task cannot supersede itself")
+            if self.get(by)["status"] != "completed":
+                raise ValueError("The superseding task must be completed")
+        elif shipped_in is not None and not shipped_in.strip():
+            raise ValueError("Name the merged PR or commit the work shipped in")
+        with self.edit(task_id, "user-supersede") as task:
+            if task["status"] not in ("queued", "blocked", "review"):
+                raise ValueError("Only a queued, blocked or review task is superseded")
+            task.update(
+                status="superseded",
+                superseded_by=by,
+                shipped_in=shipped_in,
+                acceptance=acceptance,
+                token=None,
+                review=None,
+            )
+        return task
+
     def export(self) -> dict[str, Any]:
         """Omit claim tokens from portable reports; export is not an inbox."""
         tasks = [{k: v for k, v in t.items() if k != "token"} for t in self.all()]
@@ -373,6 +412,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         "check",
         "review",
         "complete",
+        "supersede",
     ):
         child = sub.add_parser(action)
         child.add_argument("id")
@@ -390,8 +430,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             )
         if action == "review":
             child.add_argument("--reviewer", required=True)
-        if action == "complete":
+        if action in ("complete", "supersede"):
             child.add_argument("--acceptance", required=True)
+        if action == "supersede":
+            source = child.add_mutually_exclusive_group(required=True)
+            source.add_argument("--by")
+            source.add_argument("--shipped-in")
         if action == "check":
             child.add_argument("--timeout", type=int, default=300)
     arguments = list(sys.argv[1:] if argv is None else argv)
@@ -445,6 +489,10 @@ def main(argv: Optional[list[str]] = None) -> int:
             result = ledger.check(args.id, args.token, command, args.timeout)
         elif args.action == "review":
             result = ledger.review(args.id, args.reviewer, args.evidence)
+        elif args.action == "supersede":
+            result = ledger.supersede(
+                args.id, args.acceptance, by=args.by, shipped_in=args.shipped_in
+            )
         else:
             result = ledger.complete(args.id, args.acceptance)
         print(json.dumps(result, indent=2))
