@@ -25,11 +25,10 @@ repository:
 - the checkouts: `monai-physio/`, `monai-physio-slicer/`,
   `monai-physio-simpleware/`, `medical-AI-skills/`
   (the `monai-physio-*` product skills), `reference_code/`, `dependencies/`;
-- task loops: the `*-loop` skills, their Codex agents, `loop-verifiers/` and
-  `loop-worktrees/`;
+- task loops: the `*-loop` skills, their Codex agents, `loop-verifiers/`;
 - project state: `dev-team/evidence/`, `dev-team/state/`, `.claude/data/`;
-- `venv/`, `monai-physio-newton/` (a second environment), `network_weights/`,
-  `tmp/` and caches.
+- `venv/`, `monai-physio-newton/` (a second environment), `network_weights/`
+  and caches.
 
 Add a rule to `.gitignore` when a new local folder appears, so `git status`
 shows only agent-setup changes.
