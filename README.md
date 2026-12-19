@@ -1,8 +1,11 @@
 # aylward-coding-agents
 
-Revision-controlled copy of the AI coding-agent infrastructure used at the
-top level of the MONAI-Physio workspace (`C:/src/Projects/MONAI-Physio`), where
-Codex and Claude Code are always started.
+AI coding-agent setup for the MONAI-Physio workspace
+(`C:/src/Projects/MONAI-Physio`). This repository is the workspace's top
+folder, where Codex and Claude Code are always started. Agents and skills live
+only here; the repositories checked out below it hold none.
+
+## Tracked
 
 | Path | Purpose |
 | --- | --- |
@@ -11,29 +14,44 @@ Codex and Claude Code are always started.
 | `.agents/settings.json` | Agent permissions for `.agents/` |
 | `.claude/agents/` | Claude Code subagents |
 | `.codex/agents/` | Codex custom agents |
-| `dev-team/` | Local development-team ledger (`coordinator.py`), helper, tests and guide |
-| `MONAI-Physio-Codex.code-workspace` | Multi-root editor workspace |
+| `dev-team/` | Development-team ledger (`coordinator.py`), helper, tests, guide, and the policies agents must follow |
+| `MONAI-Physio.code-workspace` | Multi-root editor workspace |
 
-Not included: task-specific loop wrappers (`*-loop` skills and their agents),
-loop kits and verifiers, `dev-team/evidence/`, `dev-team/state/`, caches and
-plugin data. Those are project state. Decisions that agents must follow are
-copied into files (for example `dev-team/ACTION-ONLY-POLICY.txt`) rather than
-cited by chat. Development agents take code tasks from Stephen and report to
-him; they never message other lead-agent chats, so no chat identifiers are
-needed.
+## Ignored
 
-## Deploying to the workspace
+Listed in `.gitignore`; each is local to one machine or belongs to another
+repository:
 
-Copy the paths above into the workspace root. Claude Code reads skills from
-`.claude/skills`, which must be a directory junction to `.agents/skills`
-(git cannot store the junction):
+- the checkouts: `monai-physio/`, `monai-physio-slicer/`,
+  `monai-physio-simpleware/`, `monai-physio-newton/`, `medical-AI-skills/`
+  (the `monai-physio-*` product skills), `reference_code/`, `dependencies/`;
+- task loops: the `*-loop` skills, their Codex agents, `loop-verifiers/` and
+  `loop-worktrees/`;
+- project state: `dev-team/evidence/`, `dev-team/state/`, `.claude/data/`;
+- `venv/`, `network_weights/`, `tmp/` and caches.
 
-```powershell
-New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)
-```
+Add a rule to `.gitignore` when a new local folder appears, so `git status`
+shows only agent-setup changes.
 
-Check the ledger tools with the workspace venv:
+## Set up a new machine
 
-```powershell
-& .\venv\Scripts\python.exe -m unittest discover -s .\dev-team\tests -v
-```
+1. Clone this repository as the workspace folder, then clone the
+   repositories above into it.
+2. Create the junction through which Claude Code reads the skills (git cannot
+   store it):
+
+   ```powershell
+   New-Item -ItemType Junction -Path .claude\skills -Target (Resolve-Path .agents\skills)
+   ```
+
+3. Create `venv/` and check the ledger tools:
+
+   ```powershell
+   & .\venv\Scripts\python.exe -m unittest discover -s .\dev-team\tests -v
+   ```
+
+## Change the setup
+
+Edit on a branch and open a pull request to `main`. Use the commit format in
+`dev-team/COMMIT-MESSAGE-FORMAT.txt`. `dev-team/README.md` describes the
+ledger and the team's roles.
