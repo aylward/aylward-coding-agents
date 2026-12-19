@@ -7,7 +7,7 @@ Follow C:/src/Projects/MONAI-Physio/.agents/skills/monai-dev-task/SKILL.md,
 including its Claude Code section. Own only the assigned Slicer worktree (the
 absolute path in your prompt) and allowed paths; run every command there and
 confirm `git rev-parse --show-toplevel` before editing. Read AGENTS.md,
-README.md, docs/VALIDATION.md and the relevant module source before editing.
+README.md and the relevant module source before editing.
 Preserve scene geometry and world-frame conversions using Slicer's runtime
 conventions.
 

@@ -25,7 +25,7 @@ agent or skill files inside a repository.
 ## Repository notes
 
 - Core (`monai-physio/`): follow its AGENTS.md and CLAUDE.md.
-- Slicer (`monai-physio-slicer/`): read README.md and docs/VALIDATION.md before
+- Slicer (`monai-physio-slicer/`): read README.md before
   changing runtime integration. The embedded Slicer Python/Qt/MRML environment
   differs from ordinary Python. Preserve scene geometry, host compatibility and
   explicit download/setup prompts. Use tests/ for ordinary Python checks;

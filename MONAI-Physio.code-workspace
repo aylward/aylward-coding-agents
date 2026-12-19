@@ -4,7 +4,7 @@
     { "name": "MONAI-Physio core", "path": "monai-physio" },
     { "name": "MONAI-Physio Slicer", "path": "monai-physio-slicer" },
     { "name": "MONAI-Physio Simpleware", "path": "monai-physio-simpleware" },
+    { "name": "MONAI-Physio skills", "path": "medical-AI-skills" },
     { "name": "Reference Code", "path": "reference_code" }
-  ],
-  "extensions": { "recommendations": ["openai.chatgpt"] }
+  ]
 }
