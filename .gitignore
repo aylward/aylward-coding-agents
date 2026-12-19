@@ -51,3 +51,6 @@ monai-physio/
 reference_code/
 tmp/
 venv/
+imgui.ini
+medical-AI-skills/
+network_weights/
