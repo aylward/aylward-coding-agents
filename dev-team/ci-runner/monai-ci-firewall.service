@@ -1,0 +1,13 @@
+[Unit]
+Description=MONAI CI egress firewall (runner -> proxy only)
+After=network-online.target tinyproxy.service
+Wants=network-online.target
+Before=monai-ci-runner.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/monai-ci/monai-ci-firewall.sh
+
+[Install]
+WantedBy=multi-user.target

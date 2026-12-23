@@ -1,0 +1,14 @@
+[Unit]
+Description=MONAI CI ephemeral GitHub Actions runner loop
+After=monai-ci-firewall.service tinyproxy.service
+Requires=monai-ci-firewall.service
+
+[Service]
+ExecStart=/opt/monai-ci/monai-ci-runner-loop.sh
+Restart=always
+RestartSec=30
+# Root-only supervisor (holds the PAT); the runner itself drops to user runner.
+User=root
+
+[Install]
+WantedBy=multi-user.target
