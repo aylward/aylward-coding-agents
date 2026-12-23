@@ -1,0 +1,29 @@
+# tinyproxy Filter file (extended regex, one per line, matched against the host).
+# The proxy denies everything not listed (FilterDefaultDeny Yes). Anchor each
+# entry. Jobs run as user `runner`, which can reach ONLY this proxy.
+
+# GitHub: runner control plane, git, API, actions, LFS, release assets
+^github\.com$
+^api\.github\.com$
+^codeload\.github\.com$
+^lfs\.github\.com$
+^github-cloud\.githubusercontent\.com$
+^([a-z0-9-]+\.)*githubusercontent\.com$
+^([a-z0-9-]+\.)*actions\.githubusercontent\.com$
+# Actions artifact/cache storage (Azure blob). Broad but required for
+# upload-artifact, download-artifact and actions/cache.
+^([a-z0-9-]+\.)*blob\.core\.windows\.net$
+
+# Python packages
+^pypi\.org$
+^files\.pythonhosted\.org$
+
+# PyTorch wheels (cu132)
+^download\.pytorch\.org$
+
+# uv-managed Python (python-build-standalone is served from GitHub releases;
+# covered above)
+
+# Test and tutorial data hosts: TBD. Run one nightly, read the proxy's denied
+# lines with `journalctl -u tinyproxy | grep -i denied`, then add exactly the
+# hosts the data fixtures need (and nothing broader).
